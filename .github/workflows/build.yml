@@ -54,16 +54,16 @@ jobs:
 
       - name: Сборка (без подписи)
         run: |
-          xcodebuild -project SchoolPlanner.xcodeproj -scheme SchoolPlanner \
-            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -arch arm64 -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=NO \
-            build 2>&1 | tee build.log
+          set -o pipefail
+          xcodebuild -project SchoolPlanner.xcodeproj -scheme SchoolPlanner -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee build.log
 
       - name: Показать ошибки компиляции
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -60 || true
+        run: |
+          echo "=== ошибки ==="
+          grep -E "error:|fatal|xcodebuild:" build.log | sort -u | head -60 || true
+          echo "=== конец лога ==="
+          tail -n 40 build.log || true
 
       - name: Проверка звука заставки и вшивание entitlements
         run: |
